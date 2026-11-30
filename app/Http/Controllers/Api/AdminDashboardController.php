@@ -28,7 +28,11 @@ class AdminDashboardController extends Controller
         $totalFarmers = User::where('role', 'farmer')->count();
 
         // Total crop plans
-        $totalCropPlans = Crop::count();
+        $activeCropPlans = Crop::whereIn('status', [
+            'planned',
+            'planted',
+            'growing',
+        ])->count();
 
         // Active Sanctum sessions/tokens
         $activeSessions = DB::table('personal_access_tokens')
@@ -47,7 +51,7 @@ class AdminDashboardController extends Controller
 
             'data' => [
                 'total_farmers' => $totalFarmers,
-                'total_crop_plans' => $totalCropPlans,
+                'active_crop_plans' => $activeCropPlans,
                 'active_sessions' => $activeSessions,
 
                 'system_errors' => [

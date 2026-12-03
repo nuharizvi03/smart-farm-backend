@@ -24,10 +24,20 @@ class AdminDashboardController extends Controller
             ], 403);
         }
 
+        // Database connectivity check
+        $databaseStatus = 'disconnected';
+
+        try {
+            DB::select('SELECT 1');
+            $databaseStatus = 'connected';
+        } catch (\Throwable $exception) {
+            report($exception);
+        }
+
         // Total registered farmers
         $totalFarmers = User::where('role', 'farmer')->count();
 
-        // Total crop plans
+        // Active crop plans
         $activeCropPlans = Crop::whereIn('status', [
             'planned',
             'planted',
@@ -45,6 +55,12 @@ class AdminDashboardController extends Controller
         // System error/failure summary
         $totalSystemErrors = DB::table('failed_jobs')->count();
 
+        // Overall system health
+        $systemHealth = (
+            $databaseStatus === 'connected' &&
+            $totalSystemErrors === 0
+        ) ? 'operational' : 'attention_required';
+
         return response()->json([
             'success' => true,
             'message' => 'Admin dashboard statistics retrieved successfully.',
@@ -56,6 +72,12 @@ class AdminDashboardController extends Controller
 
                 'system_errors' => [
                     'total' => $totalSystemErrors,
+                ],
+
+                'system_health' => [
+                    'api_status' => 'online',
+                    'database_status' => $databaseStatus,
+                    'overall_status' => $systemHealth,
                 ],
             ],
         ]);

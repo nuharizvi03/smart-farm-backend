@@ -45,6 +45,7 @@ use App\Http\Controllers\Api\AdminCropLibraryController;
 use App\Http\Controllers\Api\AdminExpenseCategoryController;
 use App\Http\Controllers\Api\AdminExtensionOfficerController;
 use App\Http\Controllers\Api\AdminAuditLogController;
+use App\Http\Controllers\Api\AdminAnalyticsController;
 
 
 
@@ -667,6 +668,36 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     Route::get('/admin/dashboard', [AdminDashboardController::class, 'index']);
+
+    /*
+|--------------------------------------------------------------------------
+| Admin Dashboard Analytics
+|--------------------------------------------------------------------------
+*/
+
+Route::prefix('admin/analytics')->group(function () {
+
+    Route::get(
+        '/revenue-expenses',
+        [AdminAnalyticsController::class, 'revenueExpenses']
+    );
+
+    Route::get(
+        '/expense-distribution',
+        [AdminAnalyticsController::class, 'expenseDistribution']
+    );
+
+    Route::get(
+        '/profit-trend',
+        [AdminAnalyticsController::class, 'profitTrend']
+    );
+
+    Route::get(
+        '/crop-performance',
+        [AdminAnalyticsController::class, 'cropPerformance']
+    );
+
+});
 
     Route::get(
         '/admin/audit-logs',

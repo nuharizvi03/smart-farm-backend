@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 
 class ProfileController extends Controller
 {
@@ -45,11 +46,36 @@ class ProfileController extends Controller
      *
      * We will implement proper validation later.
      */
+    /**
+ * Change authenticated user's password.
+ */
     public function changePassword(Request $request)
     {
+        $validated = $request->validate([
+            'current_password' => ['required', 'string'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        $user = $request->user();
+
+        // Verify the current password.
+        if (!Hash::check($validated['current_password'], $user->password)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'The current password is incorrect.',
+            ], 422);
+        }
+
+        // Save the new password and remove the forced-change requirement.
+        $user->update([
+            'password' => Hash::make($validated['password']),
+            'must_change_password' => false,
+        ]);
+
         return response()->json([
             'success' => true,
-            'message' => 'Change password endpoint is available.',
+            'message' => 'Password changed successfully.',
+            'must_change_password' => false,
         ]);
     }
 

@@ -27,6 +27,7 @@ class User extends Authenticatable implements MustVerifyEmail
     'farm_name',
     'profile_photo',
     'is_active',
+    'must_change_password',
     ];
 
     protected $hidden = [
@@ -40,6 +41,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'must_change_password' => 'boolean',
         ];
     }
     public function farms(): HasMany

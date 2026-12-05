@@ -143,6 +143,9 @@ class AdminUserController extends Controller
             'is_active' => false,
         ]);
 
+        // Immediately revoke all existing access tokens.
+        $user->tokens()->delete();
+
         $this->auditLogService->log(
             $request->user(),
             'DEACTIVATE_USER',
@@ -195,7 +198,11 @@ class AdminUserController extends Controller
 
         $user->update([
             'password' => Hash::make($validated['password']),
+            'must_change_password' => true,
         ]);
+
+        // Revoke existing sessions so the farmer must log in again.
+        $user->tokens()->delete();
 
         $this->auditLogService->log(
             $request->user(),

@@ -63,36 +63,50 @@ class AuthController extends Controller
     /**
      * Login
      */
-    public function login(LoginRequest $request)
-    {
-        if (!Auth::attempt($request->only('email', 'password'))) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid email or password.'
-            ], 401);
-        }
-
-        $user = User::where('email', $request->email)->first();
-
-        $token = $user->createToken('auth_token')->plainTextToken;
-
-        // Record successful login
-        $this->auditLogService->log(
-            $user,
-            'LOGIN',
-            'User logged in successfully.',
-            [
-                'email' => $user->email,
-            ]
-        );
-
+    /**
+ * Login
+ */
+public function login(LoginRequest $request)
+{
+    if (!Auth::attempt($request->only('email', 'password'))) {
         return response()->json([
-            'success' => true,
-            'message' => 'Login successful.',
-            'token' => $token,
-            'user' => $user
-        ], 200);
+            'success' => false,
+            'message' => 'Invalid email or password.',
+        ], 401);
     }
+
+    $user = User::where('email', $request->email)->first();
+
+    // Prevent inactive accounts from logging in.
+    if (!$user || !$user->is_active) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Your account is inactive. Please contact the administrator.',
+        ], 403);
+    }
+
+    $token = $user->createToken('auth_token')->plainTextToken;
+
+    // Record successful login.
+    $this->auditLogService->log(
+        $user,
+        'LOGIN',
+        'User logged in successfully.',
+        [
+            'email' => $user->email,
+        ]
+    );
+
+    return response()->json([
+        'success' => true,
+        'message' => $user->must_change_password
+            ? 'Login successful. Please change your password to continue.'
+            : 'Login successful.',
+        'token' => $token,
+        'user' => $user,
+        'must_change_password' => $user->must_change_password,
+    ], 200);
+}
 
     /**
      * Logout

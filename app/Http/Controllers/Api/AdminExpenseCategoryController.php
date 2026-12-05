@@ -65,6 +65,8 @@ class AdminExpenseCategoryController extends Controller
                 'boolean',
             ],
         ]);
+        // New expense categories are active by default.
+                $validated['is_active'] = true;
 
         $category = ExpenseCategory::create($validated);
 

@@ -711,6 +711,11 @@ Route::prefix('admin/analytics')->group(function () {
         [AdminAuditLogController::class, 'index']
     );
 
+    Route::get(
+        '/admin/audit-logs/{auditLog}',
+        [AdminAuditLogController::class, 'show']
+    );
+
     Route::get('/admin/users', [AdminUserController::class, 'index']);
 
 Route::put('/admin/users/{user}/activate', [AdminUserController::class, 'activate']);
